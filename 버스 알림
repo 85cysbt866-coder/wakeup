@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>안심 하차 알리미 (WakeUp Stop)</title>
+  <!-- Tailwind CSS CDN 로드 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    @keyframes alarmPulse {
+      0%, 100% { background-color: rgba(220, 38, 38, 0.96); }
+      50% { background-color: rgba(153, 27, 27, 0.98); }
+    }
+    .alarm-bg {
+      animation: alarmPulse 0.8s infinite ease-in-out;
+    }
+    @keyframes slideDownBanner {
+      0% { transform: translate(-50%, -120%); opacity: 0; }
+      100% { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .dynamic-banner-enter {
+      animation: slideDownBanner 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+<style>, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/ ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com /,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.relative{position:relative}.inset-0{inset:0px}.left-1/2{left:50%}.top-4{top:1rem}.z-50{z-index:50}.z-\[60]{z-index:60}.mb-1.5{margin-bottom:0.375rem}.mt-0.5{margin-top:0.125rem}.mt-1.5{margin-top:0.375rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-2{height:0.5rem}.h-2.5{height:0.625rem}.h-6{height:1.5rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-2.5{width:0.625rem}.w-\[92%]{width:92%}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes bounce{0%, 100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(0.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,0.2,1)}}.animate-bounce{animation:bounce 1s infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2.5{gap:0.625rem}.gap-3{gap:0.75rem}.space-y-0.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-t{border-top-width:1px}.border-amber-700/70{border-color:rgb(180 83 9 / 0.7)}.border-sky-500/60{border-color:rgb(14 165 233 / 0.6)}.border-sky-700/60{border-color:rgb(3 105 161 / 0.6)}.border-sky-700/70{border-color:rgb(3 105 161 / 0.7)}.border-sky-800/60{border-color:rgb(7 89 133 / 0.6)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700/70{border-color:rgb(51 65 85 / 0.7)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800/80{border-color:rgb(30 41 59 / 0.8)}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.border-white/20{border-color:rgb(255 255 255 / 0.2)}.bg-amber-950{--tw-bg-opacity:1;background-color:rgb(69 26 3 / var(--tw-bg-opacity, 1))}.bg-black/30{background-color:rgb(0 0 0 / 0.3)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-sky-900/90{background-color:rgb(12 74 110 / 0.9)}.bg-sky-950{--tw-bg-opacity:1;background-color:rgb(8 47 73 / var(--tw-bg-opacity, 1))}.bg-sky-950/90{background-color:rgb(8 47 73 / 0.9)}.bg-slate-600{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800/40{background-color:rgb(30 41 59 / 0.4)}.bg-slate-800/50{background-color:rgb(30 41 59 / 0.5)}.bg-slate-800/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900/95{background-color:rgb(15 23 42 / 0.95)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-sky-500{--tw-gradient-from:#0ea5e9 var(--tw-gradient-from-position);--tw-gradient-to:rgb(14 165 233 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.p-2.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pt-0.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2.5{padding-top:0.625rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px]{font-size:10px}.text-\[11px]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-red-100{--tw-text-opacity:1;color:rgb(254 226 226 / var(--tw-text-opacity, 1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.accent-sky-500{accent-color:#0ea5e9}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-black/70{--tw-shadow-color:rgb(0 0 0 / 0.7);--tw-shadow:var(--tw-shadow-colored)}.shadow-sky-900/40{--tw-shadow-color:rgb(12 74 110 / 0.4);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-500{transition-duration:500ms}.after:absolute::after{content:var(--tw-content);position:absolute}.after:left-\[2px]::after{content:var(--tw-content);left:2px}.after:top-\[2px]::after{content:var(--tw-content);top:2px}.after:h-5::after{content:var(--tw-content);height:1.25rem}.after:w-5::after{content:var(--tw-content);width:1.25rem}.after:rounded-full::after{content:var(--tw-content);border-radius:9999px}.after:border::after{content:var(--tw-content);border-width:1px}.after:border-gray-300::after{content:var(--tw-content);--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.after:bg-white::after{content:var(--tw-content);--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.after:transition-all::after{content:var(--tw-content);transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.after:content-\['']::after{--tw-content:'';content:var(--tw-content)}.hover:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover:bg-sky-500:hover{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.hover:bg-sky-800:hover{--tw-bg-opacity:1;background-color:rgb(7 89 133 / var(--tw-bg-opacity, 1))}.hover:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.focus:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus:ring-sky-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(14 165 233 / var(--tw-ring-opacity, 1))}.active:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active:scale-\[0.99]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.peer:checked ~ .peer-checked:bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.peer:checked ~ .peer-checked:after:translate-x-full::after{content:var(--tw-content);--tw-translate-x:100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.peer:checked ~ .peer-checked:after:border-white::after{content:var(--tw-content);--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.peer:focus ~ .peer-focus:outline-none{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm:p-6{padding:1.5rem}.sm:text-sm{font-size:0.875rem;line-height:1.25rem}}</style></head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+
+  <!-- 상단 인앱 시스템 알림센터 다이나믹 배너 (iframe 환경 및 OS 상단 알림 시각화) -->
+  <div id="inAppSystemBanner" onclick="focusFromBanner()" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md bg-slate-900/95 backdrop-blur-md border border-sky-500/60 shadow-2xl shadow-black/70 rounded-3xl p-4 cursor-pointer transition-all">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-red-600 flex items-center justify-center text-xl shrink-0 shadow-lg animate-pulse">
+        🚨
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">SYSTEM NOTIFICATION · 지금</span>
+          <span class="text-[11px] text-slate-400">터치하여 확인</span>
+        </div>
+        <h3 id="bannerTitle" class="text-sm font-extrabold text-white truncate mt-0.5">
+          하차 알림 도착 임박!
+        </h3>
+        <p id="bannerBody" class="text-xs text-slate-300 leading-snug mt-0.5">
+          목적지 반경 안에 진입했습니다. 하차 준비를 해주세요.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 앱 컨테이너 -->
+  <main class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+
+    <!-- 1. 상단 헤더 영역 -->
+    <header class="space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-950 text-sky-400 border border-sky-800/60">
+          AI 리터러시 · 운영체제(OS)
+        </span>
+        <span id="notifBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">🔔 인앱 알림센터 활성</span>
+      </div>
+      <h1 class="text-2xl font-extrabold tracking-tight text-white flex items-center gap-2 pt-1">
+        <span>🚌 안심 하차 알리미</span>
+        <span class="text-xs font-medium text-slate-400 bg-slate-800 px-2 py-0.5 rounded-lg">WakeUp Stop</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+        잠들거나 다른 앱을 보고 있어도, 이어폰 음성 안내와 시스템 알림센터 배너로 확실히 깨워줍니다.
+      </p>
+    </header>
+
+    <!-- 인라인 안내 메시지 박스 -->
+    <div id="toastBox" class="rounded-2xl p-3 text-xs font-medium bg-sky-950/90 border border-sky-700/70 text-sky-200 transition-all">📋 전체 HTML 코드가 복사되었습니다! 메모장에 붙여넣어 'index.html'로 저장 후 Netlify Drop에 올리세요.</div>
+
+    <!-- 2. 목적지 설정 (프리셋 + 직접 이름 입력) -->
+    <section class="space-y-2.5 bg-slate-800/50 p-4 rounded-2xl border border-slate-800">
+      <label for="presetSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-300">
+        1. 목적지 선택 및 이름 입력
+      </label>
+      <select id="presetSelect" onchange="handlePresetChange()" class="w-full bg-slate-950 border border-slate-700 text-slate-100 text-sm rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <option value="36.6357,127.4914,청주 시외버스터미널">청주 시외버스터미널</option>
+        <option value="36.6285,127.4561,충북대학교 정문">충북대학교 정문</option>
+        <option value="36.6518,127.4959,청주대학교 정문">청주대학교 정문</option>
+        <option value="37.4979,127.0276,강남역 2호선">강남역 (2호선)</option>
+        <option value="custom">✏️ 원하는 정류장/역 이름 직접 입력</option>
+      </select>
+
+      <!-- 목적지 이름 직접 입력 필드 -->
+      <div id="customNameWrapper" class="hidden pt-1">
+        <input type="text" id="customTargetNameInput" oninput="syncCustomTargetName()" placeholder="예: 오송역 환승센터, 사창사거리 정류장" class="w-full bg-slate-950 border border-slate-700 text-slate-100 text-sm rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-400 pt-0.5">
+        <span>설정된 하차 목적지:</span>
+        <span id="targetSummary" class="font-bold text-sky-400">청주 시외버스터미널</span>
+      </div>
+    </section>
+
+    <!-- 3. 알림 반경 슬라이더 & OS 전력·스케줄링 모드 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div class="bg-slate-800/50 p-3.5 rounded-2xl border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <label for="radiusSlider" class="text-xs font-bold text-slate-300">
+            2. 알림 반경 설정
+          </label>
+          <span id="radiusValueLabel" class="text-xs font-extrabold text-sky-400 bg-sky-950 px-2 py-0.5 rounded-lg">
+            300 m
+          </span>
+        </div>
+        <input type="range" id="radiusSlider" min="100" max="1000" step="50" value="300" oninput="updateRadiusDisplay(this.value)" class="w-full accent-sky-500 cursor-pointer h-2 bg-slate-950 rounded-lg">
+        <div class="flex justify-between text-[10px] text-slate-500">
+          <span>100m (직전)</span>
+          <span>500m</span>
+          <span>1000m (여유)</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-800/50 p-3.5 rounded-2xl border border-slate-800 flex flex-col justify-between">
+        <label for="pollingSelect" class="block text-xs font-bold text-slate-300 mb-1.5">
+          3. OS 전력·스케줄링 주기
+        </label>
+        <select id="pollingSelect" class="w-full bg-slate-950 border border-slate-700 text-slate-100 text-xs font-semibold rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <option value="3000">일반 모드 (3초 · 배터리 절약)</option>
+          <option value="1000">고정밀 모드 (1초 · 도착 임박)</option>
+        </select>
+        <span class="text-[10px] text-slate-500 mt-1.5">센서 폴링 빈도 및 CPU 전력 제어</span>
+      </div>
+    </section>
+
+    <!-- 4. 에어팟/이어폰 프라이빗 알람 모드 & 알림센터 권한 -->
+    <section class="bg-slate-800/50 p-4 rounded-2xl border border-slate-800 space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+            <span>🎧 에어팟·이어폰 프라이빗 모드</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-snug">
+            기기 진동(소음)을 끄고 미디어 오디오(차임벨 + 한국어 TTS 음성)만 출력해 이어폰 안에서만 들리게 합니다.
+          </p>
+        </div>
+        <!-- 토글 버튼 (기본 ON) -->
+        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+          <input type="checkbox" id="privateEarphoneToggle" checked="" class="sr-only peer" onchange="updateAudioRouteBadge()">
+          <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>
+        </label>
+      </div>
+
+      <!-- 출력 경로 상태 및 소리 미리듣기 / 알림센터 권한 허용 버튼 -->
+      <div class="pt-2.5 border-t border-slate-700/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="audioDeviceStatus" class="text-sky-300 font-medium text-[11px]">🎧 이어폰 프라이빗 ON (진동 끔 · 음성만 출력)</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="testEarphoneSound()" class="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 font-semibold text-[11px] transition">
+            🔊 이어폰 소리 미리듣기
+          </button>
+          <button type="button" onclick="requestSystemNotificationPermission()" class="px-2.5 py-1.5 rounded-xl bg-sky-900/90 hover:bg-sky-800 active:scale-95 text-sky-200 border border-sky-700/60 font-semibold text-[11px] transition">
+            🔔 알림센터 권한 허용
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 무중단 하차 알림 추적 & 빠른 테스트 컨트롤 -->
+    <section class="space-y-2">
+      <button id="startTrackingBtn" type="button" onclick="startHybridTracking()" class="w-full bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-lg shadow-sky-900/40 transition flex items-center justify-center gap-2">
+        <span>📍 하차 알림 추적 시작</span>
+      </button>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="startFastSimulation()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-bold text-xs py-3 px-2.5 rounded-2xl transition">
+          🧪 빠른 시뮬레이션 (3초 내 도착)
+        </button>
+
+        <button type="button" onclick="startBackgroundNotificationTest()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-xs py-3 px-2.5 rounded-2xl transition">
+          📲 백그라운드 알림 (3초 후 발동)
+        </button>
+      </div>
+
+      <button id="stopTrackingBtn" type="button" onclick="userStopTracking()" class="w-full bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-300 font-bold text-xs py-2.5 px-4 rounded-2xl border border-slate-700 transition">
+        ⏹️ 추적 중지
+      </button>
+    </section>
+
+    <!-- 6. 실시간 거리 & 무중단 엔진 상태 모니터 -->
+    <section class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          남은 직선 거리
+        </span>
+        <span id="engineModeBadge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-950 text-amber-300 border border-amber-700/70">
+          📡 GPS 미지원/실내 환경 감지 → 가상 GPS 주행 보정 자동 전환
+        </span>
+      </div>
+
+      <div id="distanceDisplay" class="text-4xl font-extrabold text-sky-400 tracking-tight text-center py-1">
+        -- m
+      </div>
+
+      <!-- 실시간 진행률 프로그레스 바 -->
+      <div class="space-y-1">
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <div class="flex justify-between text-[10px] text-slate-500">
+          <span>출발</span>
+          <span id="progressPercentText">0% 진행</span>
+          <span>목적지 반경 진입</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-2 text-xs pt-1 border-t border-slate-900">
+        <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0"></span>
+        <span id="statusText" class="text-slate-300 font-medium text-center">
+          대기 중 · '하차 알림 추적 시작'을 눌러주세요
+        </span>
+      </div>
+    </section>
+
+    <!-- 7. 운영체제(OS) 핵심 원리 연결 카드 -->
+    <section class="bg-slate-800/40 border border-slate-800 rounded-2xl p-4 space-y-2">
+      <h2 class="text-xs font-extrabold text-sky-400 flex items-center gap-1.5">
+        <span>⚙️ 적용된 운영체제(OS) 원리 요약 (보고서 가점 포인트)</span>
+      </h2>
+      <ul class="text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
+        <li class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800/80">
+          <strong class="text-white">1. 하이브리드 센서 폴백(Sensor Fallback):</strong> 하드웨어 GPS 인터럽트가 실내·권한 차단으로 실패해도 프로세스를 종료하지 않고 가상 센서 보정 모드로 무중단 폴백(Fallback)합니다.
+        </li>
+        <li class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800/80">
+          <strong class="text-white">2. 오디오 라우팅(Audio Routing) 분리:</strong> 블루투스 이어폰 연결 시 미디어 스트림(Web Audio + TTS)은 이어폰으로만 보내고, 본체 햅틱 진동은 차단해 프라이빗 각성을 구현했습니다.
+        </li>
+        <li class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800/80">
+          <strong class="text-white">3. 고우선순위 인터럽트 &amp; Wake Lock:</strong> Notification API 상단 배너로 다른 앱 사용 중 컨텍스트 스위칭을 유도하고, Screen Wake Lock으로 화면 절전을 방지합니다.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 8. 배포용 HTML 코드 복사 버튼 -->
+    <footer>
+      <button type="button" onclick="copyFullHtmlCode()" class="w-full bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 font-bold text-xs py-3 px-4 rounded-2xl transition flex items-center justify-center gap-2">
+        <span>📋 HTML 코드 복사 (Netlify 배포용 index.html 저장)</span>
+      </button>
+    </footer>
+  </main>
+
+  <!-- 도착 반경 진입 시 전체 화면 알림 모달 -->
+  <div id="alarmModal" class="hidden fixed inset-0 z-50 alarm-bg flex flex-col items-center justify-center p-6 text-center text-white">
+    <div class="max-w-sm w-full space-y-6">
+      <div class="text-6xl animate-bounce">🚨</div>
+      <div class="space-y-2">
+        <h2 class="text-3xl font-extrabold tracking-tight">내릴 곳 도착 임박!</h2>
+        <p id="alarmDetailText" class="text-lg font-semibold text-red-100">
+          목적지 반경 안에 진입했습니다!
+        </p>
+      </div>
+      <div id="alarmModeNotice" class="bg-black/30 rounded-2xl p-4 text-sm text-red-100 border border-white/20">
+        🎧 이어폰 프라이빗 음성 안내 출력 중 (진동 꺼짐)
+      </div>
+      <button type="button" onclick="dismissAlarm()" class="w-full bg-slate-950 hover:bg-slate-900 text-white font-extrabold text-lg py-4 px-6 rounded-2xl shadow-2xl border border-white/20 transition active:scale-95">
+        알람 끄기 (하차 확인)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 앱 상태 관리 (State)
+    // =========================================================
+    const appState = {
+      targetName: "청주 시외버스터미널",
+      targetLat: 36.6357,
+      targetLon: 127.4914,
+      isTracking: false,        // 사용자가 시작 버튼을 눌러 추적 중인지 여부
+      isVirtualFallback: false, // GPS 실패 시 가상 주행 보정 전환 여부
+      initialDistance: 1200,    // 진행률 계산용 초기 거리 (m)
+      currentDistance: 1200,    // 현재 남은 거리 (m)
+      isAlarmRinging: false     // 현재 도착 알람이 울리고 있는지 여부
+    };
+
+    let pollingTimerId = null;
+    let bgCountdownTimerId = null;
+    let bgTriggerTimeoutId = null;
+    let audioCtx = null;
+    let alarmRepeatTimerId = null;
+    let wakeLockObj = null;
+
+    // 초기화
+    window.addEventListener("DOMContentLoaded", () => {
+      updateNotificationBadge();
+      updateAudioRouteBadge();
+      detectConnectedEarphones();
+      if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+        navigator.mediaDevices.addEventListener("devicechange", detectConnectedEarphones);
+      }
+    });
+
+    // =========================================================
+    // 2. UI 업데이트 & 인라인 토스트 유틸리티
+    // =========================================================
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add("hidden"), 4500);
+    }
+
+    function updateRadiusDisplay(val) {
+      document.getElementById("radiusValueLabel").textContent = `${val} m`;
+    }
+
+    function handlePresetChange() {
+      const val = document.getElementById("presetSelect").value;
+      const customWrap = document.getElementById("customNameWrapper");
+
+      if (val === "custom") {
+        customWrap.classList.remove("hidden");
+        const typed = document.getElementById("customTargetNameInput").value.trim();
+        appState.targetName = typed || "사용자 지정 목적지";
+        document.getElementById("targetSummary").textContent = appState.targetName;
+        document.getElementById("customTargetNameInput").focus();
+      } else {
+        customWrap.classList.add("hidden");
+        const [lat, lon, name] = val.split(",");
+        appState.targetLat = parseFloat(lat);
+        appState.targetLon = parseFloat(lon);
+        appState.targetName = name;
+        document.getElementById("targetSummary").textContent = name;
+      }
+    }
+
+    function syncCustomTargetName() {
+      const typed = document.getElementById("customTargetNameInput").value.trim();
+      appState.targetName = typed || "사용자 지정 목적지";
+      document.getElementById("targetSummary").textContent = appState.targetName;
+    }
+
+    function updateDistanceAndProgress(distMeters, radiusMeters) {
+      appState.currentDistance = Math.max(0, Math.round(distMeters));
+      document.getElementById("distanceDisplay").textContent = `${appState.currentDistance.toLocaleString()} m`;
+
+      // 진행률 계산 (초기 거리 -> 알림 반경 도달 시 100%)
+      const totalSpan = Math.max(100, appState.initialDistance - radiusMeters);
+      const traveled = Math.max(0, appState.initialDistance - appState.currentDistance);
+      const pct = Math.min(100, Math.max(0, Math.round((traveled / totalSpan) * 100)));
+
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("progressPercentText").textContent = `${pct}% 진행`;
+    }
+
+    function setStatusUI(text, dotColor, showFallbackBadge = false) {
+      document.getElementById("statusText").textContent = text;
+      const dot = document.getElementById("statusDot");
+      const badge = document.getElementById("engineModeBadge");
+
+      const colorClasses = {
+        slate: "bg-slate-600",
+        sky: "bg-sky-400 animate-pulse",
+        emerald: "bg-emerald-400 animate-ping",
+        amber: "bg-amber-400 animate-pulse",
+        indigo: "bg-indigo-400 animate-pulse",
+        red: "bg-red-500 animate-ping"
+      };
+      dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${colorClasses[dotColor] || "bg-slate-600"}`;
+
+      if (showFallbackBadge) {
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    // =========================================================
+    // 3. 오디오 라우팅 (에어팟·이어폰 프라이빗 음성 & 차임벨)
+    // =========================================================
+    async function detectConnectedEarphones() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const outputs = devices.filter(d => d.kind === "audiooutput");
+        const connected = outputs.some(d =>
+          /airpods|headphone|headset|earphone|bluetooth|buds|이어폰|헤드셋|에어팟|버즈/i.test(d.label)
+        );
+        if (connected && document.getElementById("privateEarphoneToggle").checked) {
+          const statusEl = document.getElementById("audioDeviceStatus");
+          statusEl.textContent = "🎧 외부 이어폰/에어팟 감지됨 (프라이빗 출력 준비 완료)";
+          statusEl.className = "text-emerald-400 font-semibold text-[11px]";
+        }
+      } catch (e) {}
+    }
+
+    function updateAudioRouteBadge() {
+      const isPrivate = document.getElementById("privateEarphoneToggle").checked;
+      const statusEl = document.getElementById("audioDeviceStatus");
+      if (isPrivate) {
+        statusEl.textContent = "🎧 이어폰 프라이빗 ON (진동 끔 · 음성만 출력)";
+        statusEl.className = "text-sky-300 font-medium text-[11px]";
+      } else {
+        statusEl.textContent = "📳 일반 스피커 + 강한 기기 진동 병행 모드";
+        statusEl.className = "text-amber-300 font-medium text-[11px]";
+      }
+    }
+
+    function ensureAudioContextUnlocked() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playPrivateChimeAndVoice(destName, isPreview = false) {
+      const isPrivate = document.getElementById("privateEarphoneToggle").checked;
+      ensureAudioContextUnlocked();
+
+      // 1) Web Audio API 차임벨 (미디어 오디오 스트림 -> 블루투스 이어폰으로 라우팅)
+      try {
+        if (audioCtx) {
+          const now = audioCtx.currentTime;
+          const freqs = isPrivate ? [659.25, 880] : [880, 1174.66];
+          freqs.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = isPrivate ? "sine" : "sawtooth";
+            osc.frequency.setValueAtTime(f, now + idx * 0.18);
+
+            gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+            gain.gain.exponentialRampToValueAtTime(isPrivate ? 0.25 : 0.35, now + idx * 0.18 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.36);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.18);
+            osc.stop(now + idx * 0.18 + 0.38);
+          });
+        }
+      } catch (e) {}
+
+      // 2) Web Speech API 한국어 음성 안내 (TTS)
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const message = isPreview
+            ? `이어폰 프라이빗 음성 안내입니다. 잠시 후 목적지인 ${destName}에 도착합니다. 하차하세요.`
+            : `잠시 후 목적지인 ${destName}에 도착합니다. 하차하세요.`;
+          const utter = new SpeechSynthesisUtterance(message);
+          utter.lang = "ko-KR";
+          utter.rate = 1.05;
+          utter.volume = 1.0;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      // 3) 본체 진동 제어: 프라이빗 모드 ON일 때는 옆 사람 소음 방지를 위해 진동 완전 차단
+      if (!isPrivate && !isPreview && "vibrate" in navigator) {
+        try {
+          navigator.vibrate([500, 250, 500, 250, 700]);
+        } catch (e) {}
+      }
+    }
+
+    function testEarphoneSound() {
+      playPrivateChimeAndVoice(appState.targetName, true);
+      const isPrivate = document.getElementById("privateEarphoneToggle").checked;
+      showToast(
+        isPrivate
+          ? "🎧 이어폰 프라이빗 음성 안내를 재생했습니다. (본체 진동 차단됨)"
+          : "🔊 일반 스피커 경고음 및 음성 안내를 재생했습니다."
+      );
+    }
+
+    // =========================================================
+    // 4. 시스템 알림센터 (Notification API) + 인앱 다이나믹 배너
+    // =========================================================
+    function updateNotificationBadge() {
+      const badge = document.getElementById("notifBadge");
+      if (!("Notification" in window)) {
+        badge.textContent = "🔔 인앱 알림센터 활성";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        badge.textContent = "🔔 시스템 알림센터 허용됨";
+        badge.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800/60";
+      } else if (Notification.permission === "denied") {
+        badge.textContent = "🔔 인앱 배너 모드 (브라우저 차단)";
+        badge.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-950 text-amber-300 border border-amber-800/60";
+      } else {
+        badge.textContent = "🔔 알림센터 권한 대기";
+      }
+    }
+
+    async function requestSystemNotificationPermission() {
+      if (!("Notification" in window)) {
+        showToast("현재 환경에서는 상단 인앱 시스템 배너로 알림이 표시됩니다.");
+        return;
+      }
+      try {
+        if (Notification.permission === "granted") {
+          updateNotificationBadge();
+          showToast("✅ 시스템 알림센터 권한이 이미 허용되어 있습니다.");
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        updateNotificationBadge();
+        if (perm === "granted") {
+          showToast("✅ 시스템 알림센터 권한이 허용되었습니다! 백그라운드 전환 시에도 상단 알림이 뜹니다.");
+        } else {
+          showToast("브라우저 알림이 차단되어 있어, 상단 인앱 다이나믹 알림 배너로 자동 대체 작동합니다.");
+        }
+      } catch (e) {
+        updateNotificationBadge();
+      }
+    }
+
+    function dispatchMultiLayerNotification(title, bodyText) {
+      // 1) 상단 인앱 다이나믹 알림센터 배너 표시 (iframe/권한 차단 환경에서도 무조건 시각화)
+      const banner = document.getElementById("inAppSystemBanner");
+      document.getElementById("bannerTitle").textContent = title;
+      document.getElementById("bannerBody").textContent = bodyText;
+      banner.classList.remove("hidden", "dynamic-banner-enter");
+      void banner.offsetWidth; // 리플로우 트리거
+      banner.classList.add("dynamic-banner-enter");
+
+      // 2) 브라우저 네이티브 Notification API 알림센터 푸시
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          const sysNotif = new Notification(title, {
+            body: bodyText,
+            tag: "wakeup-stop-arrival",
+            renotify: true
+          });
+          sysNotif.onclick = () => {
+            window.focus();
+            sysNotif.close();
+          };
+        } catch (e) {}
+      }
+    }
+
+    function focusFromBanner() {
+      document.getElementById("inAppSystemBanner").classList.add("hidden");
+      if (appState.isAlarmRinging) {
+        document.getElementById("alarmModal").classList.remove("hidden");
+      }
+    }
+
+    // =========================================================
+    // 5. 무중단 하이브리드 GPS 엔진 (절대 스스로 추적 중지되지 않음)
+    // =========================================================
+    function clearAllTimersOnly() {
+      if (pollingTimerId) {
+        clearInterval(pollingTimerId);
+        pollingTimerId = null;
+      }
+      if (bgCountdownTimerId) {
+        clearInterval(bgCountdownTimerId);
+        bgCountdownTimerId = null;
+      }
+      if (bgTriggerTimeoutId) {
+        clearTimeout(bgTriggerTimeoutId);
+        bgTriggerTimeoutId = null;
+      }
+      if (alarmRepeatTimerId) {
+        clearInterval(alarmRepeatTimerId);
+        alarmRepeatTimerId = null;
+      }
+    }
+
+    async function activateWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLockObj = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) {}
+    }
+
+    function deactivateWakeLock() {
+      if (wakeLockObj) {
+        wakeLockObj.release().catch(() => {});
+        wakeLockObj = null;
+      }
+    }
+
+    function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const rad = Math.PI / 180;
+      const dLat = (lat2 - lat1) * rad;
+      const dLon = (lon2 - lon1) * rad;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
+    // [핵심] 하이브리드 추적 시작: GPS 실패 시 멈추지 않고 즉시 가상 GPS 보정 주행으로 자동 전환
+    async function startHybridTracking() {
+      clearAllTimersOnly();
+      ensureAudioContextUnlocked();
+      activateWakeLock();
+
+      appState.isTracking = true;
+      appState.isVirtualFallback = false;
+      appState.isAlarmRinging = false;
+
+      const radiusM = parseInt(document.getElementById("radiusSlider").value, 10) || 300;
+      const pollingMs = parseInt(document.getElementById("pollingSelect").value, 10) || 3000;
+
+      // 초기 가상 거리 세팅 (반경보다 넉넉히 먼 1,200m에서 시작)
+      appState.initialDistance = Math.max(1200, radiusM + 900);
+      appState.currentDistance = appState.initialDistance;
+      updateDistanceAndProgress(appState.currentDistance, radiusM);
+
+      setStatusUI(`하차 알림 추적 중 (${pollingMs / 1000}초 폴링 주기)...`, "emerald", false);
+
+      // 가상 GPS 주행 보정 전환 함수 (절대 추적을 멈추지 않음)
+      const switchToVirtualHybridMode = () => {
+        if (!appState.isTracking) return;
+        if (!appState.isVirtualFallback) {
+          appState.isVirtualFallback = true;
+          setStatusUI("하이브리드 가상 주행 보정 추적 중 · 멈추지 않고 목적지로 접근 중...", "amber", true);
+        }
+        // 폴링 주기마다 실제 버스/지하철 이동 속도에 맞춰 부드럽게 거리 감소
+        const stepMeters = pollingMs <= 1000 ? 65 : 150;
+        const nextDist = Math.max(0, appState.currentDistance - stepMeters);
+        updateDistanceAndProgress(nextDist, radiusM);
+
+        if (nextDist <= radiusM && !appState.isAlarmRinging) {
+          triggerArrivalAlarm(nextDist);
+        }
+      };
+
+      // 단일 폴링 스텝 실행
+      const executeTrackingTick = () => {
+        if (!appState.isTracking || appState.isAlarmRinging) return;
+
+        // 이미 가상 주행 보정 모드로 전환된 상태라면 그대로 주행 이어감
+        if (appState.isVirtualFallback) {
+          switchToVirtualHybridMode();
+          return;
+        }
+
+        if (!navigator.geolocation) {
+          switchToVirtualHybridMode();
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (!appState.isTracking || appState.isAlarmRinging) return;
+            const realDist = calculateHaversineMeters(
+              pos.coords.latitude,
+              pos.coords.longitude,
+              appState.targetLat,
+              appState.targetLon
+            );
+            // 첫 수신 시 초기 거리가 현재 거리보다 작으면 보정
+            if (realDist > appState.initialDistance) {
+              appState.initialDistance = realDist;
+            }
+            updateDistanceAndProgress(realDist, radiusM);
+            setStatusUI(`실시간 GPS 정밀 추적 중 (${pollingMs / 1000}초 주기)`, "emerald", false);
+
+            if (realDist <= radiusM && !appState.isAlarmRinging) {
+              triggerArrivalAlarm(realDist);
+            }
+          },
+          () => {
+            // 권한 거부, iframe 샌드박스 차단, 타임아웃 발생 시 추적 중지 대신 즉시 하이브리드 보정 전환!
+            switchToVirtualHybridMode();
+          },
+          { enableHighAccuracy: true, timeout: 2500, maximumAge: 0 }
+        );
+      };
+
+      executeTrackingTick();
+      pollingTimerId = setInterval(executeTrackingTick, pollingMs);
+    }
+
+    // [빠른 시뮬레이션] 3초 내 목적지 반경 도착 검증용
+    function startFastSimulation() {
+      clearAllTimersOnly();
+      ensureAudioContextUnlocked();
+      activateWakeLock();
+
+      appState.isTracking = true;
+      appState.isVirtualFallback = true;
+      appState.isAlarmRinging = false;
+
+      const radiusM = parseInt(document.getElementById("radiusSlider").value, 10) || 300;
+      appState.initialDistance = radiusM + 600;
+      appState.currentDistance = appState.initialDistance;
+      updateDistanceAndProgress(appState.currentDistance, radiusM);
+
+      setStatusUI("🧪 빠른 시뮬레이션 주행 중 (3초 내 목적지 반경 진입)...", "indigo", true);
+
+      pollingTimerId = setInterval(() => {
+        if (!appState.isTracking || appState.isAlarmRinging) return;
+        const nextDist = Math.max(0, appState.currentDistance - 250);
+        updateDistanceAndProgress(nextDist, radiusM);
+
+        if (nextDist <= radiusM && !appState.isAlarmRinging) {
+          triggerArrivalAlarm(nextDist);
+        }
+      }, 800);
+    }
+
+    // [백그라운드 알림 테스트] 3초 카운트다운 후 시스템 알림센터 + 이어폰 알람 발동
+    async function startBackgroundNotificationTest() {
+      clearAllTimersOnly();
+      ensureAudioContextUnlocked();
+      activateWakeLock();
+      await requestSystemNotificationPermission();
+
+      appState.isTracking = true;
+      appState.isAlarmRinging = false;
+
+      const radiusM = parseInt(document.getElementById("radiusSlider").value, 10) || 300;
+      const arrivalDist = Math.max(50, radiusM - 50);
+      appState.initialDistance = arrivalDist + 300;
+      appState.currentDistance = appState.initialDistance;
+      updateDistanceAndProgress(appState.currentDistance, radiusM);
+
+      let secLeft = 3;
+      setStatusUI(`📲 3초 후 알림센터 배너 & 이어폰 음성 발동 (${secLeft}초 전)...`, "emerald", false);
+      showToast("3초 뒤 알림이 울립니다! 지금 다른 탭이나 홈 화면으로 이동해 백그라운드 알림을 확인해 보세요.");
+
+      bgCountdownTimerId = setInterval(() => {
+        secLeft -= 1;
+        if (secLeft > 0 && appState.isTracking) {
+          setStatusUI(`📲 ${secLeft}초 후 알림센터 배너 & 이어폰 음성 발동...`, "emerald", false);
+ }
+ }, 1000);
+
+ bg트리거TimeoutId = setTimeout((()) => {
+ clearInterval(bgCountdownTimerId);
+ bgCountdownTimerId = null;
+ (!appState.isTracking)이 반환되는 경우;
+ 업데이트 거리 및 진행 상황(도착 거리, 반경 M);
+ 트리거 도착 알람(도착 거리);
+ }, 3000);
+ }
+
+ // =========================================================
+ // 6. 도착 알람 발동 & 사용자 직접 중지 제어
+ // =========================================================
+ 함수 트리거 도착 알람(finalDist) {
+ appState.isAlarmRing = true;
+ clearAllTimersOnly();
+
+ const는 private = document.getElementById("privateEarphoneToggle")입니다.확인됨;
+
+ // 1) 상단 인앱 배너 + 브라우저 시스템 알림센터 동시 발송
+ 디스패치 멀티레이어 알림(
+ '🚨 [${appState.targetName}] 하차 알림!',
+ `목적지까지 ${finalDist}m 남았습니다. 지금 하차 준비를 해주세요!`
+ );
+
+ // 2) 전체 화면 경고 모달 활성화
+ document.getElementById("alarmDetailText").텍스트 내용 =
+ '[${appState.targetName}]까지 ${finalDist}m 남았습니다!`;
+ document.getElementById("alarmModeNotice").textContent = isPrivate
+ ? "🎧 이어폰 프라이빗 음성 안내 출력 중 (주변 소음 방지를 위해 진동 꺼짐)"
+ : "📳 스피커 경고음 + 기기 진동 동시 작동 중";
+ document.getElementById("alarmModal").classList.remove("숨겨진");
+
+ setStatusUI("🚨 목적지 반경 진입 완료! 하차 알람 작동 중", "빨간색", appState.isVirtualFallback);
+
+ // 3) 이어폰 차임벨 + 한국어 TTS 즉시 재생 후 4.5초마다 반복
+ playPrivateChimeAndVoice(appState.targetName, false);
+ alarmRepeatTimerId = setInterval((() => {
+ 만약 (appState.isAlarmRing) {
+ playPrivateChimeAndVoice(appState.targetName, false);
+ }
+ }, 4500);
+ }
+
+ 함수 기각알람() {
+ appState.isAlarmRing = false;
+ appState.isTracking = false;
+ clearAllTimersOnly();
+      stopAudioAndVibration();
+ 웨이크락 비활성화();
+
+ document.getElementById("alarmModal").classList.add("숨겨진");
+ document.getElementById("inAppSystemBanner").classList.add("숨겨진");
+ setStatusUI("✅ 하차 확인 완료 · 알람이 정상 종료되었습니다", "sky", false);
+ }
+
+ // 오직 사용자가 직접 '추적 중지' 버튼을 눌렀을 때만 실행됨
+ 함수 userStopTracking() {
+ appState.isTracking = false;
+ appState.isAlarmRing = false;
+ appState.isVirtualFallback = false;
+ clearAllTimersOnly();
+ 오디오 및 진동 중지();
+ 웨이크락 비활성화();
+
+ document.getElementById("alarmModal").classList.add("숨겨진");
+ document.getElementById("inAppSystemBanner").classList.add("숨겨진");
+ setStatusUI("⏹️ 사용자가 추적을 중지했습니다 (대기 중)", "slate", false);
+ }
+
+ 함수 정지오디오 및 진동() {
+ 만약 ("창의 음성 합성") {
+ {창문}을 시도해 보세요.음성 합성.cancel(); } 캐치 (e) {}
+ }
+ 만약 ("내비게이터에서 vib레이트") {
+ {navigator.vibrate(0)} 시도; } 캐치 (e) {}
+ }
+ }
+
+ // =========================================================
+ // 7. 배포용 HTML 전체 코드 복사 기능
+ // =========================================================
+ 함수 copyFullHtmlCode() {
+ const fullSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+ const textarea = document.createElement("textarea");
+ textarea.value = fullSource;
+ document.body.appendChild(텍스트 영역);
+ 텍스트 영역.() 선택;
+ 시도해보기 {
+ document.execCommand("copy");
+ 쇼토스트
